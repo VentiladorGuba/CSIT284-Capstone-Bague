@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:capstone_bague/models/item.dart';
+import 'package:capstone_bague/services/item_service.dart';
 import 'package:image_picker/image_picker.dart';
 
 class PostItemScreen extends StatefulWidget {
@@ -24,6 +25,9 @@ class _PostItemScreenState extends State<PostItemScreen> {
 
   final _picker = ImagePicker();
   String? _imagePath;
+
+  final _service = ItemService();
+  bool _saving = false;
 
   @override
   void dispose() {
@@ -135,11 +139,13 @@ class _PostItemScreenState extends State<PostItemScreen> {
   String? _required(String? value) =>
       (value == null || value.trim().isEmpty) ? 'Required' : null;
 
-  void _submit() {
+  Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
+    setState(() => _saving = true);
+
     final item = Item(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      id: '', // Firebase will create the real key
       title: _titleController.text.trim(),
       description: _descriptionController.text.trim(),
       type: _type,
@@ -150,7 +156,18 @@ class _PostItemScreenState extends State<PostItemScreen> {
       contactInfo: _contactController.text.trim(),
       imagePath: _imagePath,
     );
-    Navigator.pop(context, item);
+
+    try {
+      await _service.addItem(item);
+      if (!mounted) return;
+      Navigator.pop(context);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not post: $e')),
+      );
+    }
   }
 
   @override
@@ -239,7 +256,16 @@ class _PostItemScreenState extends State<PostItemScreen> {
               validator: _required,
             ),
             const SizedBox(height: 24),
-            FilledButton(onPressed: _submit, child: const Text('Post')),
+            FilledButton(
+              onPressed: _saving ? null : _submit,
+              child: _saving
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Post'),
+            ),
           ],
         ),
       ),

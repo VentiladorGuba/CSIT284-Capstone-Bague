@@ -50,7 +50,7 @@ extension Item_Category on ItemCategory {
   }
 }
 
-class Item{
+class Item {
   final String id;
   final String title;
   final String description;
@@ -77,4 +77,35 @@ class Item{
     this.imagePath,
     this.claimed = false,
   });
+
+  Map<String, Object?> toMap() {
+    return {
+      'title': title,
+      'description': description,
+      'type': type.name,
+      'category': category.name,
+      'location': location,
+      'date': date.millisecondsSinceEpoch,
+      'contactName': contactName,
+      'contactInfo': contactInfo,
+      'imagePath': imagePath,
+      'claimed': claimed,
+    };
+  }
+
+  factory Item.fromMap(String id, Map<String, dynamic> data) {
+    return Item(
+      id: id,
+      title: data['title'] ?? '',
+      description: data['description'] ?? '',
+      type: ItemType.values.byName(data['type'] ?? 'lost'),
+      category: ItemCategory.values.byName(data['category'] ?? 'other'),
+      location: data['location'] ?? '',
+      date: DateTime.fromMillisecondsSinceEpoch(data['date'] ?? 0),
+      contactName: data['contactName'] ?? '',
+      contactInfo: data['contactInfo'] ?? '',
+      imagePath: data['imagePath'],
+      claimed: data['claimed'] ?? false,
+    );
+  }
 }

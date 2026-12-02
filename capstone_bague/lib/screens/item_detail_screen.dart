@@ -1,3 +1,4 @@
+import 'package:capstone_bague/services/item_service.dart';
 import 'package:capstone_bague/widgets/status_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:capstone_bague/models/item.dart';
@@ -25,9 +26,54 @@ class ItemDetailScreen extends StatelessWidget {
     return '${month[d.month - 1]} ${d.day}, ${d.year}';
   }
 
+  Future<void> _markClaimed(BuildContext context) async {
+    try {
+      await ItemService().markClaimed(item.id);
+      if (!context.mounted) return;
+      Navigator.pop(context);
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not update: $e')),
+      );
+    }
+  }
+
+  Future<void> _confirmDelete(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete this post?'),
+        content: const Text('This cannot be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !context.mounted) return;
+
+    try {
+      await ItemService().deleteItem(item.id);
+      if (!context.mounted) return;
+      Navigator.pop(context);
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not delete: $e')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    // TODO: implement build
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -74,9 +120,15 @@ class ItemDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           FilledButton.icon(
-            onPressed: item.claimed ? null : () => Navigator.pop(context, true),
+            onPressed: item.claimed ? null : () => _markClaimed(context),
             icon: const Icon(Icons.check_circle),
             label: Text(item.claimed ? 'Already claimed' : 'Mark as claimed'),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: () => _confirmDelete(context),
+            icon: const Icon(Icons.delete_outline),
+            label: const Text('Delete post'),
           ),
         ],
       ),
