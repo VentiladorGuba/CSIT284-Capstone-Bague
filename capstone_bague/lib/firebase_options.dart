@@ -7,6 +7,6 @@ class DefaultFirebaseOptions {
     messagingSenderId: 'PASTE',
     projectId: 'PASTE',
     storageBucket: 'PASTE',
-    databaseURL: 'https://console.firebase.google.com/project/capstone-bague/database/capstone-bague-default-rtdb/data/~2F',
+    databaseURL: 'https://capstone-bague-default-rtdb.asia-southeast1.firebasedatabase.app/',
   );
 }

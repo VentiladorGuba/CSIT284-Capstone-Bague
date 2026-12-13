@@ -13,29 +13,20 @@ class StartScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // TODO: implement build
-    final scheme = Theme.of(context).colorScheme;
     final TextTheme = Theme.of(context).textTheme;
-
+    // TODO: implement build
     return Scaffold(
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
             children: [
               const Spacer(flex: 2),
-              Container(
-                width: 160,
-                height: 160,
-                decoration: BoxDecoration(
-                  color: scheme.primaryContainer,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.manage_search,
-                  size: 96,
-                  color: scheme.primaryContainer,
-                ),
+              Image.asset(
+                'lib/assets/images/logo.webp',
+                width: 200,
+                height: 200,
               ),
               const SizedBox(height: 24),
               Text(
