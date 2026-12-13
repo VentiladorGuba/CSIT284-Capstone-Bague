@@ -1,0 +1,20 @@
+{
+  "rules": {
+    "items": {
+      ".read": true,
+      "$itemId": {
+        ".write": "!data.exists() || !newData.exists() || newData.child('claimed').val() == true",
+        ".validate": "newData.hasChildren(['title', 'type', 'date', 'claimed'])",
+        "title": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+        },
+        "type": {
+          ".validate": "newData.val() == 'lost' || newData.val() == 'found'"
+        },
+        "claimed": {
+          ".validate": "newData.isBoolean()"
+        }
+      }
+    }
+  }
+}
